@@ -1,0 +1,87 @@
+-- Get All Tools GUI | Одна кнопка — всё собирает
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Создаём GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AllToolsGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0, 280, 0, 160)
+Frame.Position = UDim2.new(0.5, -140, 0.5, -80)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.BackgroundTransparency = 1
+Title.Text = "Получить ВСЕ Tools"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = Frame
+
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(0.85, 0, 0, 55)
+Button.Position = UDim2.new(0.075, 0, 0.45, 0)
+Button.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+Button.Text = "ЗАБРАТЬ ВСЕ TOOLS"
+Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+Button.TextScaled = true
+Button.Font = Enum.Font.GothamBold
+Button.Parent = Frame
+
+local ButtonCorner = Instance.new("UICorner")
+ButtonCorner.CornerRadius = UDim.new(0, 8)
+ButtonCorner.Parent = Button
+
+-- Функция поиска и выдачи всех Tools
+local function getAllTools()
+    local backpack = LocalPlayer:WaitForChild("Backpack")
+    local count = 0
+    
+    -- Рекурсивный поиск по всему game
+    local function search(parent)
+        for _, obj in ipairs(parent:GetDescendants()) do
+            if obj:IsA("Tool") and not obj.Parent:IsA("Backpack") and not obj.Parent:IsA("StarterGear") then
+                local clone = obj:Clone()
+                clone.Parent = backpack
+                count = count + 1
+            end
+        end
+    end
+    
+    -- Ищем везде
+    search(game)
+    
+    -- Дополнительно проверяем ServerStorage и ReplicatedStorage (иногда нужно)
+    if game:FindFirstChild("ServerStorage") then
+        search(game.ServerStorage)
+    end
+    if game:FindFirstChild("ReplicatedStorage") then
+        search(game.ReplicatedStorage)
+    end
+    
+    print("✅ Получено " .. count .. " Tools!")
+end
+
+-- Кнопка
+Button.MouseButton1Click:Connect(function()
+    Button.Text = "ЗАГРУЗКА..."
+    Button.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+    
+    getAllTools()
+    
+    wait(1.5)
+    Button.Text = "ЗАБРАТЬ ВСЕ TOOLS"
+    Button.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+end)
+
+print("🚀 GUI готов! Нажми кнопку и забирай все инструменты")
